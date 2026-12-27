@@ -6,13 +6,22 @@
 #include <unistd.h>
 
 
-int main(){
+int main(int argc, char* argv[]){
+    int port;
+    if (argc == 1){
+        port = 5080;
+    }
+    else{
+        port = std::stoi(argv[1]);
+    }
+
+
     int socket_fd = socket(AF_INET, SOCK_STREAM, 0);
-    
+
     struct sockaddr_in server_addr;
     server_addr.sin_family = AF_INET;
     server_addr.sin_addr.s_addr = INADDR_ANY;
-    server_addr.sin_port = htons(5080);
+    server_addr.sin_port = htons(port);
 
     if(bind(socket_fd, (struct sockaddr *)&server_addr, sizeof(server_addr))< 0){
         std::cerr << "Bind failed\n";
@@ -23,7 +32,7 @@ int main(){
         return 1;
     }
 
-    std::cout << "Server started on port: " <<  server_addr.sin_port << "\n";
+    std::cout << "Server started on port: " <<  port << "\n";
     while (true){
         struct sockaddr_in clientAddress;
         socklen_t clientAddressLen = sizeof(clientAddress);
@@ -49,7 +58,7 @@ int main(){
 
         std::string response;
         if (path == "/"){
-            response = "HTTP/1.1 200 Okay\r\nContent-Type: text/html; charset=ISO-8859-4 \r\n\r\n<h1>Welcome to test page!</h1>";
+            response = "HTTP/1.1 200 Okay\r\nContent-Type: text/html; charset=ISO-8859-4 \r\n\r\n<h1>Welcome to my site!</h1>";
 ;
         }
         else{
